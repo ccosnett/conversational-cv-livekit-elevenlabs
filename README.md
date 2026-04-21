@@ -38,6 +38,8 @@ instructions and search tools.
    - `LIVEKIT_API_SECRET`
    - `LIVEKIT_URL`
    - `GOOGLE_API_KEY`
+   - `NEXT_PUBLIC_CONOR_PHONE_NUMBER` (optional real-world call CTA)
+   - `NEXT_PUBLIC_CONOR_PHONE_LABEL` (optional button copy)
 
 3. Start the LiveKit agent worker:
 
@@ -76,3 +78,6 @@ Deploy the LiveKit agent separately with `lk agent create`.
 ## Product intention
 
 The original project brief lives in [intention.md](./intention.md).
+The ElevenLabs-specific follow-on brief lives in [intention11labs.md](./intention11labs.md).
+
+For a deeper architecture walkthrough, see [spec.md](./spec.md).

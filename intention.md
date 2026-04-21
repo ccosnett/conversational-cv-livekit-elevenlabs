@@ -2,237 +2,214 @@
 
 ## Purpose
 
-I want to build an interactive conversational version of my CV: a speech-to-speech agent that can speak in my voice and answer questions about my background, work experience, technical decisions, and interests.
+Build a conversational version of Conor Cosnett's CV that people can explore by talking.
 
-This is not meant to be a gimmick or a philosophical "digital clone." It is meant to be a practical hiring artifact: a way for recruiters, founders, and engineers to understand me through conversation rather than static text.
+This should feel like a serious product:
+- grounded
+- clear
+- memorable
+- useful in hiring
 
-The project should demonstrate that I can build useful AI products, design good conversational interfaces, and present technical work clearly.
+The goal is not "make an AI clone."
+The goal is "make it easy for a recruiter, founder, or engineer to understand Conor through conversation."
 
-## Core idea
+## Repo identity
 
-The product is an **interactive voice CV**.
+This repo is the standalone voice-clone version of the conversational CV project.
 
-A user can speak to it naturally and ask questions such as:
+It exists to answer one concrete question well:
 
+Can we keep the existing grounded conversational CV experience, but upgrade the voice layer so the agent speaks in Conor's ElevenLabs-cloned voice?
+
+That means:
+- preserve the strong parts of the current demo
+- experiment freely on voice infra
+- avoid destabilizing the original repo
+
+## Product thesis
+
+A normal CV is efficient, but low-bandwidth.
+
+A good conversation reveals more:
+- how someone explains
+- how they prioritize
+- how concrete their experience is
+- how they sound when talking about real work
+
+This project turns that idea into a hiring artifact.
+
+The best version should let someone ask:
 - Who are you?
 - What did you do at Compass?
-- What kinds of engineering roles are you looking for?
+- What did you do at Wolfram?
+- What are you looking for next?
 - What are your strongest technical skills?
-- Why are you interested in conversational AI and voice interfaces?
-- Tell me about a project you are proud of.
-- What is your experience with APIs, LLMs, DeFi, or customer-facing engineering?
+- Why are you interested in conversational AI?
 
-The system responds in a voice based on mine, using grounded information from my CV and selected supporting materials.
+And get answers that feel:
+- grounded in real experience
+- concise by default
+- natural for speech
+- professional, not theatrical
 
-## Goals
+## Primary goals
 
-### Primary goals
-
-- Make my background more memorable than a normal CV.
-- Show my ability to build a polished AI product quickly.
-- Demonstrate product taste around conversation as an interface.
-- Help potential employers understand me in a more natural and engaging way.
-- Create something I can share directly in job applications, outreach messages, and LinkedIn.
-
-### Secondary goals
-
-- Learn more about real-world conversational system design.
-- Build a reusable framework for voice-based personal agents.
-- Create a strong portfolio piece for roles in applied AI, conversational AI, product engineering, or voice-related work.
+- Build a polished voice-first portfolio artifact.
+- Make Conor more memorable than a static PDF CV.
+- Demonstrate strong product and engineering taste.
+- Show practical skill with LLMs, voice systems, grounding, and interaction design.
+- Use Conor's own cloned voice without turning the project into a gimmick.
 
 ## Non-goals
 
-To stay focused, this project is **not** intended to be:
-
-- a deep personality-cloning project
-- a general AI companion
+Do not turn this into:
+- a personality simulation
+- a fake "digital twin"
 - a research project on speech modeling
-- a perfectly faithful simulation of my inner life
-- an attempt to train speech models from scratch
-- a cinematic avatar or visual character project
+- an avatar product
+- a cinematic demo with weak substance
 
-The priority is usefulness, speed, clarity, and polish.
+Do not optimize for novelty at the expense of trust.
 
-## Product framing
+## Product principles
 
-The project should be framed professionally.
+### 1. Grounded first
 
-Preferred framing:
+The agent must answer from curated source material.
 
-- **Interactive conversational CV**
-- **Voice-based portfolio**
-- **Speech interface for exploring my experience**
-- **Conversational candidate profile**
+If the corpus does not support a claim, it should say so.
 
-Less preferred framing:
+### 2. Professional framing
 
-- "AI clone of me"
-- "Digital twin"
-- "Talk to my virtual self"
+This is a conversational CV, not a stunt.
 
-Those may be catchy, but they risk sounding unserious or distracting from the real value.
+The product should help someone evaluate Conor quickly and confidently.
 
-## What the system should communicate about me
+### 3. Voice should add presence, not confusion
 
-The agent should make it easy to understand that I am:
+Using Conor's voice should make the experience feel more personal and memorable.
 
-- a strong applied software engineer
-- highly agentic and self-directed
-- experienced with LLMs, APIs, backend systems, and developer tools
-- comfortable in startup environments
-- unusually strong at explaining technical ideas to real users
-- interested in conversational interfaces and tools that augment human intelligence
+It should not create uncanny or over-produced energy.
 
-## User experience principles
+### 4. Spoken answers should sound good aloud
 
-### 1. Fast and clear
-The system should feel responsive enough to support a real conversation.
+Responses should be:
+- clear
+- concrete
+- short unless asked for detail
 
-### 2. Grounded
-It should answer from real information about me, not improvise wildly.
+What reads well in text often sounds bad in speech. Optimize for listening.
 
-### 3. Honest
-If it does not know something, it should say so.
+### 5. Honest uncertainty
 
-### 4. Flexible
-It should give both short and long answers depending on context.
+If the agent does not know, it should say that plainly.
 
-### 5. Professional
-It should sound thoughtful, direct, and intelligent, not theatrical.
-
-### 6. Memorable
-It should leave the user with a stronger impression than a PDF CV would.
+Trust matters more than coverage.
 
 ## Intended audience
 
-This project is primarily for:
-
+Primary audience:
 - startup founders
 - hiring managers
 - recruiters
-- technical interviewers
 - product teams hiring applied AI / product / backend engineers
 
-It is especially useful for people who would rather understand a candidate through conversation than by scanning a document.
+Secondary audience:
+- technical interviewers
+- peers curious about voice interfaces and conversational products
 
-## MVP definition
+## What the project should communicate about Conor
 
-The minimum viable version should include:
+The experience should make it easy to understand that Conor is:
+- a strong applied software engineer
+- product-minded
+- comfortable in ambiguous startup environments
+- strong at APIs, backend systems, developer tooling, and LLM-powered products
+- unusually good at explaining technical decisions clearly
+- genuinely interested in conversational interfaces as a useful computing primitive
 
-- a simple web interface
-- push-to-talk or live voice input
-- speech output in a voice based on mine
-- grounding on my CV and curated project notes
-- the ability to answer common recruiter and interviewer questions
-- clear fallback behavior when uncertain
-- a short explanation on the homepage of what the demo is
+## Current starting point
 
-That is enough for the first version.
+The current implementation already has strong pieces:
+- Next.js web app
+- LiveKit session flow
+- LiveKit agent worker
+- local markdown corpus for grounding
+- Gemini Live-based realtime conversation
 
-## Suggested capabilities
+That gives us a good product baseline.
 
-### Must-have
+The main open problem is the voice layer.
 
-- "Tell me about your background."
-- "What did you build at Compass?"
-- "What did you do at Wolfram?"
-- "What roles are you looking for?"
-- "What are your main technical strengths?"
-- "Why are you interested in voice / conversational AI?"
+Right now the system uses model-native voice output.
+To use an ElevenLabs voice clone, we may need a more modular speech pipeline.
 
-### Nice-to-have
+## Strategy
 
-- recruiter mode
-- founder mode
-- technical interviewer mode
-- short answer / detailed answer toggle
-- links to GitHub, CV, and relevant projects
-- shareable transcript or summary after the conversation
+Bias toward the smallest architecture change that works.
 
-## Data sources
+Priority order:
+1. keep the product feel strong
+2. keep grounding reliable
+3. keep latency acceptable
+4. keep the setup understandable
+5. avoid unnecessary rewrites
 
-The system should be grounded on a small, high-quality corpus, not an uncontrolled pile of text.
+If a direct swap is possible, prefer it.
+If not, move to a modular STT + LLM + TTS pipeline deliberately.
 
-Possible sources:
+## MVP for this repo
 
-- my CV
-- short structured summaries of each role
-- project summaries
-- a list of common interview questions with ideal answers
-- GitHub links to selected repos
-- optional short notes about what kind of role I want next
-
-The source material should be curated and factual.
-
-## Technical approach
-
-The fastest sensible implementation is a hybrid stack:
-
-- a strong LLM for reasoning and response generation
-- speech-to-text for user input
-- text-to-speech or voice cloning for output
-- a lightweight web app as the interface
-- retrieval or structured prompting for grounding
-
-The point is not to reinvent speech infrastructure.  
-The point is to build a convincing product quickly.
-
-## Quality bar
-
-The demo should feel like:
-
-- a product, not a hack
-- a coherent expression of my strengths
-- something that could plausibly be useful in hiring
-
-A weak but polished demo is better than a technically ambitious but unfinished one.
-
-## Risks
-
-### 1. Novelty without substance
-If the system is only "cool," it will not help much. It must reveal useful information about me.
-
-### 2. Hallucination
-If it invents facts about my work, the demo becomes untrustworthy.
-
-### 3. Excessive ambition
-If I try to perfectly clone myself, I will lose time and miss the real opportunity.
-
-### 4. Poor framing
-If I market it as a strange self-replication experiment, employers may not know how to interpret it.
+The minimum successful version should:
+- let a user start a live conversation in the browser
+- answer from the curated CV corpus
+- speak back in Conor's ElevenLabs-cloned voice
+- remain responsive enough to feel conversational
+- fail gracefully when the system is uncertain or misconfigured
 
 ## Success criteria
 
-I will consider this successful if:
+This repo is successful if:
+- the voice output uses a real cloned ElevenLabs voice
+- the demo still feels like a coherent product
+- answers remain grounded and trustworthy
+- setup is documented clearly enough for a fresh Codex session to continue work fast
+- Conor can share it publicly with confidence
 
-- it works reliably enough to share publicly
-- a recruiter can understand my background by talking to it
-- it makes me more memorable than a standard CV
-- it demonstrates real engineering and product ability
-- I can include it in outreach and applications with confidence
+## Risks
 
-## Example positioning
+### 1. Strong voice, weak substance
 
-Possible one-line description:
+If the voice is impressive but the answers are vague or hallucinated, the project fails.
 
-> I built an interactive voice-based CV: a conversational agent that answers questions about my background, projects, and technical decisions in natural language using speech.
+### 2. Latency regression
 
-Possible short explanation for a homepage:
+If custom voice output makes the interaction feel sluggish, the demo may get worse overall.
 
-> This is a conversational version of my CV. You can speak to it and ask about my experience, projects, technical background, and the kinds of roles I am looking for.
+### 3. Framing drift
 
-## Why this matters
+If the project is presented as self-cloning or novelty tech, it will undermine the hiring use case.
 
-My broader belief is that conversation is one of the most natural interfaces humans have. Static documents are useful, but they do not capture how a person thinks, explains, prioritizes, and responds.
+### 4. Overbuilding
 
-This project is a practical embodiment of that idea.
+If too much infrastructure is rewritten at once, progress slows and polish suffers.
 
-It lets me present myself in the medium I care most about, while also demonstrating the type of work I want to do.
+## Working principles
 
-## Final principle
+- Prefer practical over clever.
+- Prefer trust over coverage.
+- Prefer product feel over technical spectacle.
+- Prefer a simple architecture that works over a maximal architecture that might.
+- Prefer docs and repeatability over one-off hacks.
 
-Build the smallest version that feels real.
+## Companion docs
 
-Do not chase perfect selfhood.
-Do not chase artificial depth.
-Build something grounded, polished, useful, and shareable.
+- `intention11labs.md`: focused implementation brief for the ElevenLabs voice-clone path
+- `spec.md`: architecture walkthrough
+- `content/*.md`: grounded source material
+
+## Final note
+
+The best outcome is not "an AI version of Conor."
+
+The best outcome is a polished conversational artifact that helps the right person quickly understand who Conor is, what he has built, and why he would be valuable to work with.

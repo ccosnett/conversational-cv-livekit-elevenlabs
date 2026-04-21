@@ -40,6 +40,15 @@ function PhoneIcon({ className = "h-5 w-5" }: { className?: string }) {
 const AGENT_NAME =
   process.env.NEXT_PUBLIC_LIVEKIT_AGENT_NAME ||
   "conversational-cv-livekit";
+const REAL_CONOR_PHONE_NUMBER =
+  process.env.NEXT_PUBLIC_CONOR_PHONE_NUMBER?.trim() || "";
+const REAL_CONOR_PHONE_LABEL =
+  process.env.NEXT_PUBLIC_CONOR_PHONE_LABEL?.trim() || "Call real Conor";
+
+function toTelHref(phoneNumber: string) {
+  const normalized = phoneNumber.replace(/[^\d+]/g, "");
+  return normalized ? `tel:${normalized}` : "";
+}
 
 function CallUI() {
   const [error, setError] = useState<string | null>(null);
@@ -120,6 +129,7 @@ function CallUI() {
     : isConnecting
       ? "Connecting..."
       : "Start conversation";
+  const realConorHref = toTelHref(REAL_CONOR_PHONE_NUMBER);
 
   return (
     <main className="min-h-screen px-6 py-12 text-stone-900">
@@ -155,6 +165,17 @@ function CallUI() {
                 {!isConnected ? <PhoneIcon /> : null}
                 {buttonLabel}
               </button>
+
+              {realConorHref ? (
+                <a
+                  href={realConorHref}
+                  className="inline-flex items-center gap-2 rounded-full border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900 transition hover:bg-emerald-100"
+                  aria-label={`Call Conor at ${REAL_CONOR_PHONE_NUMBER}`}
+                >
+                  <PhoneIcon className="h-4 w-4" />
+                  {REAL_CONOR_PHONE_LABEL}
+                </a>
+              ) : null}
 
               {!canPlayAudio ? (
                 <button
