@@ -6,11 +6,13 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "eleven:clone": "node scripts/create-elevenlabs-voice.mjs",
     "agent:dev": "node agent/main.mjs dev",
     "agent:start": "node agent/main.mjs start"
   },
   "dependencies": {
     "@livekit/agents": "^1.2.8",
+    "@livekit/agents-plugin-elevenlabs": "^1.2.8",
     "@livekit/agents-plugin-google": "^1.2.8",
     "@livekit/components-react": "^2.9.20",
     "dotenv": "^17.4.2",

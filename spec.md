@@ -34,17 +34,20 @@ Core product principles:
 
 ## 2. Stack at a glance
 
-The repo has five important moving parts:
+The repo has six important moving parts:
 1. Next.js app
 2. LiveKit token endpoint
 3. LiveKit agent worker
-4. Gemini Live realtime model
-5. Local markdown corpus in `content/`
+4. Gemini text model
+5. ElevenLabs TTS
+6. Local markdown corpus in `content/`
 
 Translated into responsibilities:
 - Next.js owns page rendering and token minting
 - LiveKit Cloud owns rooms, transport, and agent dispatch
-- Gemini Live owns realtime generation
+- LiveKit Inference owns speech-to-text
+- Gemini owns reasoning
+- ElevenLabs owns speech synthesis
 - `agent/` owns persona, tools, and grounding behavior
 - `content/` owns factual source material
 
@@ -57,7 +60,9 @@ flowchart LR
   T --> LK["LiveKit Cloud"]
   W -->|connect with token| LK
   LK --> A["LiveKit agent worker"]
-  A --> G["Gemini Live realtime model"]
+  A --> S["LiveKit Inference STT"]
+  A --> G["Gemini text model"]
+  A --> E["ElevenLabs cloned TTS"]
   A --> C["content/*.md corpus"]
 ```
 
@@ -65,9 +70,11 @@ Happy-path summary:
 1. browser asks Next.js for a LiveKit token
 2. browser joins a fresh LiveKit room
 3. LiveKit dispatches the named agent worker
-4. worker opens a Gemini Live session
-5. model answers using prompt + tool calls into the local corpus
-6. audio and transcript stream back into the browser
+4. worker starts a modular STT -> LLM -> TTS session
+5. worker transcribes audio through LiveKit Inference STT
+6. Gemini answers using prompt + tool calls into the local corpus
+7. ElevenLabs speaks the reply in Conor's cloned voice
+8. audio and transcript stream back into the browser
 
 ## 4. Repo map
 
@@ -231,25 +238,25 @@ Locally, both processes must run:
 At startup the worker:
 1. loads `.env.local` via `dotenv`
 2. sets the LiveKit agent name
-3. builds a Gemini realtime model
+3. builds STT, LLM, and TTS providers
 4. registers the worker with `cli.runApp(...)`
 
-The important model line is:
-- `new google.beta.realtime.RealtimeModel(...)`
-
-That `beta.realtime` path matters. The installed package version does not
-expose the realtime model on `google.realtime`.
+The worker now builds a modular session:
+- LiveKit Inference STT
+- Gemini LLM
+- ElevenLabs TTS
 
 ### 8.2 Model defaults
 
 Current defaults in [agent/main.mjs](/Users/johncosnett/PycharmProjects/conversational-cv-livekit/agent/main.mjs):
-- model: `gemini-2.5-flash-native-audio-preview-12-2025`
-- voice: `Puck`
+- STT: `deepgram/flux-general:en` via LiveKit Inference
+- Gemini model: `gemini-2.5-flash`
+- ElevenLabs model: `eleven_turbo_v2_5`
 
 Reason for this choice:
-- it supports Gemini Live realtime audio
-- it works with `generateReply(...)`
-- it avoided the runtime failures hit during setup
+- cloned ElevenLabs voices require the ElevenLabs plugin rather than Gemini native audio
+- Gemini stays in the loop for grounded reasoning and tool use
+- the STT piece stays simple because LiveKit Inference can use existing LiveKit credentials
 
 ### 8.3 Greeting behavior
 
@@ -377,17 +384,19 @@ Happy path for a fresh session:
 6. browser joins the LiveKit room
 7. LiveKit sees the requested `agentName`
 8. LiveKit dispatches the registered worker
-9. worker starts a Gemini Live session
+9. worker starts the modular STT -> LLM -> TTS session
 10. worker mounts `ConversationalCvAgent`
 11. worker triggers `generateReply(...)`
-12. Gemini begins generating audio + transcript text
-13. LiveKit carries that audio/text back to the browser
-14. `RoomAudioRenderer` plays remote audio
-15. transcript messages render through `useSessionMessages`
-16. user asks follow-up by voice or by typed text
-17. model may call `searchCvCorpus`
-18. tool returns grounded chunks
-19. model answers in first person using those chunks
+12. STT transcribes the user turn
+13. Gemini plans and writes the reply text
+14. ElevenLabs synthesizes that reply in Conor's voice
+15. LiveKit carries that audio/text back to the browser
+16. `RoomAudioRenderer` plays remote audio
+17. transcript messages render through `useSessionMessages`
+18. user asks follow-up by voice or by typed text
+19. model may call `searchCvCorpus`
+20. tool returns grounded chunks
+21. model answers in first person using those chunks
 
 Cloud/runtime ops are covered in
 [cloud.md](/Users/johncosnett/PycharmProjects/conversational-cv-livekit/cloud.md).
@@ -407,7 +416,6 @@ It is not the most elaborate architecture possible. It is a sensible one.
 
 Known limitations:
 - no persistent memory across sessions
-- current voice is a Gemini preset, not a cloned Conor voice
 - retrieval is keyword-based, not embedding-based
 - content changes require worker restart because corpus loading is cached
 - no recruiter/founder/interviewer mode toggle yet
@@ -429,22 +437,24 @@ Highest-leverage next steps:
 5. replace lexical search with hybrid or embedding retrieval
 6. add post-call summaries
 7. add persistent memory if needed
-8. add a closer-to-Conor output voice later
+8. tune ElevenLabs model / voice settings after real conversation testing
 
 ## 17. Mental model
 
 One sentence:
 
-This repo is a thin Next.js shell around a LiveKit-dispatched Gemini Live agent
-whose answers are grounded by two local tools over a small markdown CV corpus.
+This repo is a thin Next.js shell around a LiveKit-dispatched voice agent whose
+answers are grounded by two local tools over a small markdown CV corpus.
 
 One paragraph:
 
 The browser joins a fresh LiveKit room using a short-lived token from Next.js.
-LiveKit dispatches a Node worker that spins up a Gemini Live realtime session.
-That worker mounts a voice agent with instructions and two grounding tools. The
-tools read and search a small markdown corpus describing Conor's background,
-experience, and FAQ-style answers. Audio and transcript flow back through
-LiveKit into the browser. The result is an interactive voice CV with grounded,
-first-person answers and very little infrastructure beyond Next.js, LiveKit,
-Gemini, and local markdown files.
+LiveKit dispatches a Node worker that spins up a modular STT -> LLM -> TTS
+session. That worker mounts a voice agent with instructions and two grounding
+tools. The tools read and search a small markdown corpus describing Conor's
+background, experience, and FAQ-style answers. LiveKit Inference handles STT,
+Gemini handles reasoning, and ElevenLabs speaks with Conor's cloned voice.
+Audio and transcript flow back through LiveKit into the browser. The result is
+an interactive voice CV with grounded, first-person answers and very little
+infrastructure beyond Next.js, LiveKit, Gemini, ElevenLabs, and local markdown
+files.

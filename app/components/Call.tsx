@@ -208,10 +208,11 @@ function CallUI() {
               </div>
               <div className="rounded-2xl border border-stone-300 bg-stone-50/80 p-4">
                 <p className="text-sm font-semibold text-stone-900">
-                  LiveKit + Gemini
+                  Gemini + ElevenLabs
                 </p>
                 <p className="mt-1 text-sm text-stone-600">
-                  Voice runtime on LiveKit, responses on Gemini Live.
+                  Gemini handles reasoning. ElevenLabs speaks with Conor&apos;s
+                  cloned voice.
                 </p>
               </div>
             </div>

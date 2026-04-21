@@ -8,7 +8,7 @@ projects, technical strengths, and role preferences through conversation.
 This repo now has two pieces:
 
 - a small Next.js web app for the call UI and transcript
-- a LiveKit voice agent powered by Gemini Live
+- a LiveKit voice agent using Gemini for reasoning and ElevenLabs for speech
 
 The voice agent is grounded from local content files in `content/` and uses
 tool calls to search that corpus during the conversation.
@@ -24,6 +24,51 @@ The fastest way to improve the demo is to edit these files:
 Those files are the grounded source material used by the LiveKit agent's
 instructions and search tools.
 
+## Create the ElevenLabs instant clone
+
+This repo includes a small local helper for minting Conor's ElevenLabs voice
+clone and wiring the resulting `voice_id` into local env.
+
+1. Add your ElevenLabs API key to `.env.local`:
+
+   ```bash
+   ELEVEN_API_KEY=...
+   ```
+
+2. Put a few clean recordings into `voice-samples/`.
+
+   Good sample rules:
+   - one speaker only
+   - quiet room
+   - natural speaking pace
+   - roughly 30 to 90 seconds total for a fast first pass
+
+3. Create the instant clone:
+
+   ```bash
+   npm run eleven:clone -- --name "Conor Cosnett" --save-env
+   ```
+
+   You can also pass files directly:
+
+   ```bash
+   npm run eleven:clone -- --name "Conor Cosnett" ~/Desktop/sample-1.m4a ~/Desktop/sample-2.wav
+   ```
+
+4. The script prints the new `voice_id`. With `--save-env`, it also writes:
+
+   ```bash
+   ELEVEN_VOICE_ID=...
+   ```
+
+Notes:
+- sample files in `voice-samples/` are git-ignored on purpose
+- the current runtime uses Gemini for reasoning, LiveKit Inference for STT,
+  and ElevenLabs for spoken output
+- official docs used for this flow:
+  [ElevenLabs Instant Voice Cloning](https://elevenlabs.io/docs/eleven-api/guides/how-to/voices/instant-voice-cloning)
+  and [LiveKit ElevenLabs TTS](https://docs.livekit.io/agents/models/tts/elevenlabs/)
+
 ## Local development
 
 1. Install dependencies:
@@ -38,6 +83,11 @@ instructions and search tools.
    - `LIVEKIT_API_SECRET`
    - `LIVEKIT_URL`
    - `GOOGLE_API_KEY`
+   - `ELEVEN_API_KEY`
+   - `ELEVEN_VOICE_ID`
+   - `GEMINI_TEXT_MODEL` (optional override)
+   - `LIVEKIT_STT_MODEL` (optional override)
+   - `ELEVEN_TTS_MODEL` (optional override)
    - `NEXT_PUBLIC_CONOR_PHONE_NUMBER` (optional real-world call CTA)
    - `NEXT_PUBLIC_CONOR_PHONE_LABEL` (optional button copy)
 
